@@ -14,5 +14,15 @@
 
 .company-wordmarks .company-logo{width:125px;height:34px;object-fit:contain;filter:brightness(0) invert(1);opacity:.75}.company-wordmarks .logo-volkswagen,.company-wordmarks .logo-opel{width:48px;height:44px}[data-theme=light] .company-wordmarks .company-logo{filter:brightness(0);opacity:.8}@media(max-width:680px){.company-wordmarks{grid-template-columns:repeat(3,minmax(0,1fr));gap:25px 20px}.company-wordmarks .company-logo{width:95px;height:27px;max-width:100%}.company-wordmarks .logo-volkswagen,.company-wordmarks .logo-opel{width:38px;height:38px}}
 
-@media(min-width:681px){.project-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.project-illustration{max-height:280px}.project-illustration>svg{max-height:260px}}
+.project-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
+.company-card{padding:28px 26px;min-height:164px;cursor:default;justify-content:space-between;transition:transform .28s ease,border-color .28s ease,box-shadow .28s ease}
+.company-card:hover{transform:translateY(-4px);border-color:#00c8ff77;box-shadow:0 12px 30px #00000028}
+.company-card-top{display:flex;align-items:center;gap:12px;font-size:11px;letter-spacing:1.8px;color:var(--cyan)}
+.company-card-line{flex:1;height:1px;background:var(--line);transition:background-color .28s ease}
+.company-card:hover .company-card-line{background:#00c8ff55}
+.company-card h3{font-size:21px;font-weight:700;line-height:1.25;letter-spacing:.04em;text-transform:uppercase;margin-top:24px;color:var(--text)}
+.company-card .project-location{margin-top:16px;padding-top:16px;border-top:1px solid var(--line);font-size:11px;line-height:1.5;gap:7px;color:var(--muted)}
+.company-card .project-location svg{color:var(--cyan);flex-shrink:0}
+@media(max-width:1100px){.project-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}}
+@media(max-width:680px){.project-grid{grid-template-columns:1fr;gap:16px}.company-card{padding:24px 22px;min-height:144px}.company-card h3{font-size:20px;margin-top:18px}.company-card .project-location{font-size:11px;margin-top:14px;padding-top:14px}}
 

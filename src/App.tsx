@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { ArrowDown, ArrowRight, ArrowUpRight, ArrowUp, Check, ChevronDown, Download, Layers3, Linkedin, Mail, MapPin, Menu, Minus, Moon, MoveUpRight, Plus, ScanLine, Sun, X, Box, Code2, GraduationCap, Network, SlidersHorizontal } from 'lucide-react';
 import Warehouse from './components/Warehouse';
 import { content, languageNames } from './data/content';
@@ -18,12 +18,9 @@ export default function App() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [role, setRole] = useState(0);
   const [activeRole, setActiveRole] = useState<string | null>('vertiv');
-  const [projectId, setProjectId] = useState<string | null>(() => new URLSearchParams(location.search).get('project'));
   const [logenTab, setLogenTab] = useState(0);
   const [skillTab, setSkillTab] = useState(0);
-  const dialog = useRef<HTMLDialogElement>(null);
   const t = content[lang];
-  const project = t.projects.items.find(item => item.id === projectId);
 
   useEffect(() => {
     document.documentElement.lang = lang;
@@ -40,17 +37,11 @@ export default function App() {
   }, [theme]);
 
   useEffect(() => {
-    const title = project ? `${project.title} | ${profile.name}` : t.meta.title;
-    document.title = title;
-    document.querySelector('meta[name="description"]')?.setAttribute('content', project?.summary || t.meta.description);
-    document.querySelector('meta[property="og:title"]')?.setAttribute('content', title);
-    document.querySelector('meta[property="og:description"]')?.setAttribute('content', project?.summary || t.meta.description);
-    const url = new URL(location.href);
-    if (project) url.searchParams.set('project', project.id); else url.searchParams.delete('project');
-    history.replaceState(null, '', url);
-    if (project && !dialog.current?.open) dialog.current?.showModal();
-    if (!project && dialog.current?.open) dialog.current?.close();
-  }, [project, t]);
+    document.title = t.meta.title;
+    document.querySelector('meta[name="description"]')?.setAttribute('content', t.meta.description);
+    document.querySelector('meta[property="og:title"]')?.setAttribute('content', t.meta.title);
+    document.querySelector('meta[property="og:description"]')?.setAttribute('content', t.meta.description);
+  }, [t]);
 
   useEffect(() => {
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
@@ -80,7 +71,6 @@ export default function App() {
     return () => removeEventListener('keydown', close);
   }, [mobileOpen]);
 
-  const closeProject = () => setProjectId(null);
   const external = { target: '_blank', rel: 'noopener noreferrer' };
   const resumeLink = <a className="text-link" href={profile.resume} download><Download size={15} />{t.ui.resume}</a>;
 
@@ -134,10 +124,11 @@ export default function App() {
 
       <section id="work" className="section projects-section">
         <div className="section-heading split-heading" data-reveal><div><span className="eyebrow"><span className="section-number">02</span>{t.projects.kicker.replace(/^\d+\s*\/\s*/, '')}</span><h2>{t.projects.title}</h2></div><p>{t.projects.intro}</p></div>
-        <div className="project-grid">{t.projects.items.map((item,index) => <button className={`project-card project-card-${index}`} key={item.id} onClick={() => setProjectId(item.id)} data-reveal>
-          <div className="project-illustration" aria-hidden="true"><ProjectDiagram variant={index} /><span className="project-code mono">{item.code}</span><span className="project-corner"><ArrowUpRight size={22} /></span></div>
-          <div className="project-card-body"><div className="project-meta mono"><span>{item.company}</span><span>0{index+1}</span></div><h3>{item.title}</h3><div className="project-location"><MapPin size={12} />{item.location}</div><p>{item.summary}</p><span className="project-more">{t.ui.details}<ArrowRight size={16} /></span></div>
-        </button>)}</div>
+        <div className="project-grid">{t.projects.items.map((item,index) => <article className={`project-card company-card project-card-${index}`} key={item.id} data-reveal>
+          <div className="company-card-top mono"><span>0{index+1}</span><span className="company-card-line" aria-hidden="true" /></div>
+          <h3>{item.company}</h3>
+          <div className="project-location"><MapPin size={13} aria-hidden="true" /><span>{item.location}</span></div>
+        </article>)}</div>
       </section>
 
       <section id="experience" className="section experience-section">
@@ -159,10 +150,6 @@ export default function App() {
     </main>
 
     <footer className="site-footer"><a href="#" className="footer-brand">DJ<span>.</span></a><p>© {new Date().getFullYear()} {profile.name}<span>{t.footer.tagline}</span></p><a href="#" className="text-link">{t.footer.top}<ArrowUp size={15} /></a></footer>
-
-    <dialog ref={dialog} className="project-dialog" onClose={closeProject} onClick={event => { if (event.target === event.currentTarget) closeProject(); }} aria-labelledby="project-dialog-title">
-      {project && <div className="project-dialog-inner"><div className="dialog-top"><span className="mono">{t.ui.project} / {project.code}</span><button className="icon-button" onClick={closeProject} aria-label={t.ui.close} autoFocus><X size={22} /></button></div><div className="dialog-hero"><div className="dialog-project-diagram" aria-hidden="true"><ProjectDiagram variant={t.projects.items.findIndex(item => item.id === project.id)} /></div><span className="eyebrow">{project.company} / {project.location}</span><h2 id="project-dialog-title">{project.title}</h2><p>{project.summary}</p></div><div className="dialog-body"><div><h3>{t.ui.overview}</h3><p>{project.overview}</p></div><div><h3>{t.ui.responsibilities}</h3><ul>{project.responsibilities.map(item => <li key={item}>{item}</li>)}</ul></div><div><h3>{t.ui.approach}</h3><p>{project.approach}</p></div><div><h3>{t.ui.technologies}</h3><div className="tags">{project.technologies.map(item => <span key={item}>{item}</span>)}</div></div><div className="dialog-result"><h3>{t.ui.results}</h3><p>{project.result}</p></div><p className="source-note">{t.footer.concept}</p><button className="button secondary" onClick={closeProject}>{t.ui.back}<ArrowRight size={16} /></button></div></div>}
-    </dialog>
   </>;
 }
 
